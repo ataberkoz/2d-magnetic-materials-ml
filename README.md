@@ -1,48 +1,48 @@
 # Composition-only screening of magnetic 2D materials
 
-[![tests](https://github.com/eigen-ml/2d-magnetic-materials-ml/actions/workflows/tests.yml/badge.svg)](https://github.com/eigen-ml/2d-magnetic-materials-ml/actions/workflows/tests.yml)
+[![tests](https://github.com/eigen-ml/2d-magnetic-materials-ml/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/eigen-ml/2d-magnetic-materials-ml/actions/workflows/tests.yml)
 
-This is my undergraduate thesis at Ankara University (2026). I trained a gradient boosting classifier that predicts from the chemical formula alone whether a 2D material is magnetic. The model sees only the element fractions and the atom count of the reduced formula, not the crystal structure. I then used it to score made-up formulas that were not in the data. It is meant as a cheap first filter before DFT, not a replacement for it.
+This is my undergraduate thesis at Ankara University (2026). My advisor was Yeşim Moğulkoç. I trained a gradient boosting classifier that predicts from the chemical formula alone whether a 2D material is magnetic. The model sees only the element fractions and the atom count of the reduced formula, not the crystal structure. I then used it to score generated formulas that were not in the data. I used these scores to rank candidates for later DFT calculations.
 
 ## Thesis result
 
 | | |
 | --- | --- |
-| Data | 141,171 compositions from C2DB and V2DB, 14,601 magnetic |
+| Data | 141 171 compositions from C2DB and V2DB, 14 601 magnetic |
 | ROC-AUC (20% test split) | 0.986 |
 | Recall | 0.906 |
 | Precision | 0.756 |
 | Candidates | 377 new formulas with a score of 0.95 or higher |
 | Checked with DFT | None. The 377 are unverified candidates. |
-| Version | tag [`thesis-2026`](../../tree/thesis-2026) |
+| Version | tag [`thesis-2026`](https://github.com/eigen-ml/2d-magnetic-materials-ml/tree/thesis-2026) |
 
 <img src="figures/legacy/fig3_discovery_results.png" width="80%" alt="Score distribution and candidate counts of the thesis screening">
 
 ## What the re-check shows
 
-After the thesis I redid the work with stricter rules: V2DB only, a separate validation split for choosing the threshold, and two harder tests. 127,024 compositions remain after removing 2,231 formulas whose structures disagree on the label. The two harder tests are the main result.
+After the thesis I redid the work with stricter rules: V2DB only, a separate validation split for choosing the threshold, and two harder tests. 127 024 compositions remain after removing 2 231 formulas whose structures disagree on the label. The two harder tests are the main result.
 
-**Leave one element out.** Every composition that contains the element is removed from training and used as the test set. For V, Cr, Mn, Fe, Co and Ni, recall drops to between 1% and 33%. The model does not flag magnetism that comes from an element it has not seen.
+For each element, I set aside all compositions containing it for testing and trained on the rest. For V, Cr, Mn, Fe, Co and Ni, recall drops to between 1% and 33%. The model does not flag magnetism that comes from an element it has not seen.
 
 | Held-out element | Test compositions | Magnetic share | ROC-AUC | Recall | Precision |
 | --- | --- | --- | --- | --- | --- |
-| V | 6,190 | 15% | 0.987 | 0.231 | 1.000 |
-| Cr | 8,673 | 18% | 0.942 | 0.137 | 1.000 |
-| Mn | 18,644 | 41% | 0.878 | 0.014 | 1.000 |
-| Fe | 16,093 | 10% | 0.984 | 0.192 | 1.000 |
-| Co | 12,960 | 12% | 0.986 | 0.199 | 1.000 |
-| Ni | 16,445 | 6% | 0.997 | 0.333 | 1.000 |
-| Cu | 6,066 | 3% | 0.999 | 0.965 | 0.734 |
-| Ti | 10,845 | 2% | 0.998 | 0.913 | 0.752 |
+| V | 6 190 | 15% | 0.987 | 0.231 | 1.000 |
+| Cr | 8 673 | 18% | 0.942 | 0.137 | 1.000 |
+| Mn | 18 644 | 41% | 0.878 | 0.014 | 1.000 |
+| Fe | 16 093 | 10% | 0.984 | 0.192 | 1.000 |
+| Co | 12 960 | 12% | 0.986 | 0.199 | 1.000 |
+| Ni | 16 445 | 6% | 0.997 | 0.333 | 1.000 |
+| Cu | 6 066 | 3% | 0.999 | 0.965 | 0.734 |
+| Ti | 10 845 | 2% | 0.998 | 0.913 | 0.752 |
 
-**Rule comparison.** The rule "contains V, Cr, Mn, Fe, Co or Ni" misses just 2 of the 9,772 magnetic compositions, but only 14% of what it flags is magnetic. The model finds 94% of them with 95% precision, so it learns more than "has a magnetic metal".
+The rule "contains V, Cr, Mn, Fe, Co or Ni" misses just 2 of the 9 772 magnetic compositions, but only 14% of what it flags is magnetic. The model finds 94% of them with 95% precision, so it learns more than "has a magnetic metal".
 
 | Evaluation | ROC-AUC | Recall | Precision |
 | --- | --- | --- | --- |
 | Rule: "contains V, Cr, Mn, Fe, Co or Ni" | – | 1.000 | 0.137 |
 | Model, test split (20%, threshold chosen on validation) | 0.999 | 0.943 | 0.949 |
 
-Why 0.999: the V2DB labels are themselves predictions of an ML model, so this model mostly learns to copy that model. It does not show that composition alone explains magnetism.
+The test ROC-AUC of 0.999 reflects how closely my model matches the predictions used as V2DB labels. It does not show that composition alone explains magnetism.
 
 So the model is useful for ranking compositions made of elements it has seen, and not for new magnetic elements. The thesis and re-check numbers use different data and test setups, so they should not be compared directly.
 
@@ -50,9 +50,9 @@ So the model is useful for ranking compositions made of elements it has seen, an
 
 ### Thesis version
 
-C2DB and V2DB merged into 141,171 compositions. 80/20 train/test split, decision threshold 0.5. F1 on the test split is 0.824 and accuracy 0.960.
+I combined C2DB and V2DB into 141 171 compositions. I used an 80/20 train/test split and a decision threshold of 0.5. F1 on the test split is 0.824 and accuracy 0.960.
 
-Screening: 2,528 formulas generated from fixed element lists, 492 already in the data, 2,036 scored. 1,472 scored above 0.5 and 377 scored 0.95 or higher. None of them has been checked with DFT. All 377 are in [`results/legacy/novel_candidates.csv`](results/legacy/novel_candidates.csv), in the rows with `confidence` set to `Very High`. The local demo (`demo/`) also lists them with an element filter.
+I generated 2 528 formulas from fixed element lists, excluded 492 already in the data and scored the remaining 2 036. 1 472 scored above 0.5 and 377 scored 0.95 or higher. None of them has been checked with DFT. All 377 are in [`results/legacy/novel_candidates.csv`](results/legacy/novel_candidates.csv), in the rows with `confidence` set to `Very High`.
 
 <details>
 <summary>Top 50 thesis candidates (unverified)</summary>
@@ -78,7 +78,7 @@ Model, data and results of this version are kept unchanged under `models/legacy_
 
 ### Notes on the re-check
 
-Grouping the folds by chemical system hardly changes the result: 5-fold CV split this way gives recall 0.939 and precision 0.954, close to the test split. V2DB has 76,925 distinct element sets and at least half of them contain a single composition, so this split ends up close to a random one.
+Grouping the folds by chemical system hardly changes the result: 5-fold CV split this way gives recall 0.939 and precision 0.954, close to the test split. V2DB has 76 925 distinct element sets and at least half of them contain a single composition, so this split ends up close to a random one.
 
 Mn alone takes about half of the feature importance. Feature importance here is impurity based. It shows what the model uses, not a physical mechanism.
 
@@ -93,10 +93,12 @@ Mn alone takes about half of the feature importance. Feature importance here is 
 
 ### Pipeline (re-check)
 
+The preparation and training scripts on both `main` and `thesis-2026` use V2DB alone. For the original combined data and model, see [the archived files](DATASET_NOTES.md#checked-in-hybrid-derived-artefacts).
+
 ```text
 V2DB CSV (formula, prototype, magnetic label)
   -> schema and label checks, reduce formulas with pymatgen
-  -> drop formulas whose prototypes disagree on the label (2,231 removed)
+  -> drop formulas whose prototypes disagree on the label (2 231 removed)
   -> features: elemental fractions + reduced-formula atom count (52 features)
   -> stratified split 64 / 16 / 20 (train / validation / test)
   -> class-weighted GradientBoostingClassifier (scikit-learn)
@@ -114,7 +116,6 @@ scripts/04_discover.py            score enumerated compositions
 scripts/05_grouped_validation.py  random / grouped / leave-element-out CV
 figures/05_visualize.py           dataset and screening figures (fig1-fig5)
 figures/06_evaluation_figures.py  ROC, confusion matrix, leave-element-out (eval_*)
-api/main.py                       FastAPI service for the trained model
 models/                           current model, threshold and metadata
 results/                          CV summaries and screening outputs
 tests/                            pytest suite (runs in CI)
@@ -143,25 +144,17 @@ python -m pytest -q
 
 The committed `models/model.joblib` was trained with scikit-learn 1.7.2. joblib files are pickles, so only load models you trained yourself or trust.
 
-### REST API
+### Local demo
 
-The trained model is served with FastAPI. The API loads the same files as `scripts/04_discover.py`.
+[Install the demo dependencies](demo/README.md), then run `streamlit run demo/app.py`.
 
-```bash
-docker compose up --build
-curl -X POST localhost:8000/predict -H "Content-Type: application/json" \
-     -d '{"formulas": ["CrI3", "MoS2"]}'
-```
+### Optional
 
-Endpoints: `GET /health`, `GET /model` (version, threshold, test metrics), `POST /predict` (up to 1000 formulas per request). Interactive docs at `http://localhost:8000/docs`. Formulas with elements outside the training set get an error instead of a score. Scores are uncalibrated model outputs, not probabilities that a real material is magnetic.
-
-For a public HTTPS deployment (API behind Caddy) see [deploy/README.md](deploy/README.md).
-
-<!-- Public demo URL goes here once it is deployed. -->
+I also included a [FastAPI service](api/main.py) with [Docker and Caddy setup instructions](deploy/README.md).
 
 ### Screening output (re-check)
 
-`scripts/04_discover.py` builds 2,528 binary and ternary formulas from fixed element lists, removes the 212 that already exist in V2DB and scores the remaining 2,316 with the re-check model. 432 pass its threshold (0.654) and 239 of them score 0.95 or higher. These are not the thesis 377. The model and the reference data are different, and 432 uses a lower cutoff than 0.95. The top 50 are in `results/candidate_shortlist.csv`; the full list of 432 is written to `results/screened_candidates.csv`, which is not committed. These are compositions to look at with a structure-aware method, not new materials. No crystal structure, stability or charge balance is checked.
+`scripts/04_discover.py` builds 2 528 binary and ternary formulas from fixed element lists, removes the 212 that already exist in V2DB and scores the remaining 2 316 with the re-check model. 432 pass its threshold (0.654) and 239 of them score 0.95 or higher. These are not the thesis 377. The model and the reference data are different, and 432 uses a lower cutoff than 0.95. The top 50 are in `results/candidate_shortlist.csv`; the full list of 432 is written to `results/screened_candidates.csv`, which is not committed. These are compositions to look at with a structure-aware method, not new materials. No crystal structure, stability or charge balance is checked.
 
 ### Limitations
 
@@ -172,8 +165,9 @@ For a public HTTPS deployment (API behind Caddy) see [deploy/README.md](deploy/R
 
 ### Data and license
 
-Code is MIT licensed. The license does not cover V2DB or files derived from it; see [DATASET_NOTES.md](DATASET_NOTES.md) for provenance and checksums. V2DB is described by its authors as CC BY 4.0. If you use the data, cite:
+The [MIT license](LICENSE) covers my code and documentation. C2DB, V2DB and their derived files have separate terms. I could not verify the license of the original C2DB extract. See [DATASET_NOTES.md](DATASET_NOTES.md) for sources, checksums and reuse terms.
 
+- S. Haastrup et al. (2018), [The Computational 2D Materials Database](https://doi.org/10.1088/2053-1583/aacfc1), *2D Materials* 5, 042002.
 - M. C. Sorkun, S. Astruc, J. M. V. A. Koelman, S. Er, *V2DB: Virtual 2D Materials Database*, Harvard Dataverse (2020), [doi:10.7910/DVN/SNCZF4](https://doi.org/10.7910/DVN/SNCZF4).
 - M. C. Sorkun et al., "An artificial intelligence-aided virtual screening recipe for two-dimensional materials discovery", *npj Computational Materials* 6, 106 (2020), [doi:10.1038/s41524-020-00375-7](https://doi.org/10.1038/s41524-020-00375-7).
 
