@@ -8,7 +8,7 @@ This file separates original project code from third-party data and records what
 
 ## `data/v2db.csv`
 
-- Local shape: 316,505 rows and 16 columns.
+- Local shape: 316 505 rows and 16 columns.
 - SHA-256: `0e47ec794857533585652ca6e60f65871170dc95bb51a41c9ea47fe205f6abd7`.
 - The schema includes formula, prototype, predicted energy/electronic properties, `Magnetic_state`, and `Material_is_magnetic`.
 - The row count and schema agree with the published V2DB description, but the exact download URL, source version, and upstream checksum were not committed. Therefore, this audit could not prove byte-for-byte identity with the current Harvard Dataverse file.
@@ -23,8 +23,8 @@ V2DB entries and magnetic labels are outputs of the upstream AI-aided screening 
 
 The following files came from an older C2DB+V2DB workflow even though the previous README described the repository as V2DB-only. On 2026-09-30 they were moved, unchanged, into `data/legacy_hybrid/`, `models/legacy_hybrid/`, `results/legacy/` and `figures/legacy/`; the paths below are their original locations.
 
-- `data/combined_dataset.csv`: 141,171 unique reduced formulas; 13,251 rows marked C2DB and 127,920 marked V2DB. SHA-256 `33aa1b25bfd4c76a9f84752307d9d07ec8b8d29dec77fbe0794d1124ab764fad`.
-- `data/known_materials.txt`: the same 141,171 formulas. SHA-256 `48049e25db533e498a7313b6222b5dcdce80b84db535a98e7df227cfebad1762`.
+- `data/combined_dataset.csv`: 141 171 unique reduced formulas; 13 251 rows marked C2DB and 127 920 marked V2DB. SHA-256 `33aa1b25bfd4c76a9f84752307d9d07ec8b8d29dec77fbe0794d1124ab764fad`.
+- `data/known_materials.txt`: the same 141 171 formulas. SHA-256 `48049e25db533e498a7313b6222b5dcdce80b84db535a98e7df227cfebad1762`.
 - `models/model.joblib`, `models/metadata.json`, `models/threshold.npy`, and `models/feature_importance.csv`: hybrid-model artefacts. The metadata names model version `v2.0_hybrid` and records a C2DB source weight of 6.0.
 - `results/novel_candidates.csv`, `results/dft_candidates.csv`, and `results/discovery_summary.json`: outputs from that hybrid model. “Novel” meant absent from the local formula reference only.
 - `figures/fig1_dataset_overview.png` through `figures/fig5_pipeline_summary.png` and `results/thesis_tables.xlsx`: legacy presentation artefacts containing the same hybrid counts and metrics.
@@ -52,4 +52,4 @@ python figures/06_evaluation_figures.py
 
 The current preparation step removes reduced formulas whose V2DB prototype rows disagree on the magnetic label. The current training metadata records an input checksum, feature schema, dependency versions, data split, threshold selection, and untouched-test metrics. The current screening output uses “unseen” to mean absent from the supplied reference set and explicitly does not claim global novelty or DFT readiness.
 
-The preparation step was executed during the audit against the checked-in V2DB file using temporary outputs. It read 316,505 rows, rejected zero invalid formulas, removed 2,231 reduced formulas with conflicting labels across prototypes, and retained 127,024 consensus compositions, including 9,772 magnetic labels (7.7%).
+The preparation step was executed during the audit against the checked-in V2DB file using temporary outputs. It read 316 505 rows, rejected zero invalid formulas, removed 2 231 reduced formulas with conflicting labels across prototypes, and retained 127 024 consensus compositions, including 9 772 magnetic labels (7.7%).

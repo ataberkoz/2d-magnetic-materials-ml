@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use it in your research."
+title: "Composition-only screening of magnetic 2D materials"
+type: software
+authors:
+  - given-names: Ata Berk
+    family-names: Öztürk
+    affiliation: Ankara University
+repository-code: "https://github.com/eigen-ml/2d-magnetic-materials-ml"
+license: MIT

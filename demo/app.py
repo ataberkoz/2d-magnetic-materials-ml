@@ -124,6 +124,21 @@ def elements_of(formula: str) -> set:
     return {el.symbol for el in Composition(formula).elements}
 
 
+def sayi(value, spec=",.0f"):
+    return format(value, spec).translate(str.maketrans(".,", ",."))
+
+
+def tablo(frame):
+    def goster(value):
+        if pd.isna(value):
+            return "–"
+        if isinstance(value, str):
+            return value
+        return sayi(value, ",.0f" if float(value).is_integer() else ",.4f")
+
+    return frame.style.format(goster)
+
+
 # --- Sayfa -------------------------------------------------------------------
 st.set_page_config(page_title="2D manyetik malzeme taraması", layout="wide")
 st.title("2D manyetik malzeme taraması")
@@ -141,8 +156,8 @@ tab_predict, tab_candidates, tab_card = st.tabs(["Formül tahmini", "Adaylar", "
 # --- Sekme 1: formül tahmini -------------------------------------------------
 with tab_predict:
     st.write(
-        f"Tez modeli eşiği: **{models['thesis'][1]:.4f}**, "
-        f"revize model eşiği: **{models['revised'][1]:.4f}**. "
+        f"Tez modeli eşiği: **{sayi(models['thesis'][1], '.4f')}**, "
+        f"revize model eşiği: **{sayi(models['revised'][1], '.4f')}**. "
         "Skor eşiğe eşit veya büyükse model 'manyetik' der."
     )
     text = st.text_area("Formüller (virgül, boşluk veya satır ile ayırın)", "CrI3, MoS2, MnFeBr3")
@@ -179,7 +194,7 @@ with tab_predict:
         rows.append(row)
 
     if rows:
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        st.dataframe(tablo(pd.DataFrame(rows)), hide_index=True, width="stretch")
     st.caption(
         "Tez veri seti: data/legacy_hybrid/combined_dataset.csv (C2DB + V2DB). "
         "V2DB etiketi: data/v2db.csv, revize modelin eğitim verisi. "
@@ -197,11 +212,11 @@ with tab_candidates:
     top = candidates[candidates["confidence"] == "Very High"].copy()
 
     st.write(
-        f"Tez taraması: {summary['total_generated']} üretilen formül, "
-        f"{summary['known_filtered']} bilinen çıkarıldı, {summary['novel_screened']} skorlandı, "
-        f"{summary['magnetic_predicted']} eşik üstü. 'Very High' sınıfında "
+        f"Tez taraması: {sayi(summary['total_generated'])} üretilen formül, "
+        f"{summary['known_filtered']} bilinen çıkarıldı, {sayi(summary['novel_screened'])} skorlandı, "
+        f"{sayi(summary['magnetic_predicted'])} eşik üstü. 'Very High' sınıfında "
         f"**{len(top)}** aday var (discovery_summary.json: {summary['very_high_confidence']}), "
-        f"en düşük skor {top['probability'].min():.4f}."
+        f"en düşük skor {sayi(top['probability'].min(), '.4f')}."
     )
 
     top["elementler"] = top["formula"].map(lambda f: " ".join(sorted(elements_of(f))))
@@ -216,15 +231,16 @@ with tab_candidates:
 
     st.write(f"{len(view)} aday gösteriliyor.")
     st.dataframe(
-        view[["formula", "probability", "elementler"]].rename(
+        tablo(view[["formula", "probability", "elementler"]].rename(
             columns={"formula": "formül", "probability": "tez modeli skoru"}
-        ),
+        )),
         hide_index=True,
         width="stretch",
     )
 
     fig, ax = plt.subplots(figsize=(6, 2.5))
     ax.hist(view["probability"], bins=20, color="gray", edgecolor="black")
+    ax.xaxis.set_major_formatter(lambda x, _: sayi(x, ".6g"))
     ax.set_xlabel("tez modeli skoru")
     ax.set_ylabel("aday sayısı")
     st.pyplot(fig, width="content")
@@ -237,7 +253,7 @@ with tab_candidates:
         X = pd.DataFrame([featurize_thesis(f, names) for f in candidates["formula"]], columns=names)
         recomputed = clf.predict_proba(X)[:, discover.positive_class_index(clf)]
         diff = np.abs(recomputed - candidates["probability"].to_numpy()).max()
-        st.write(f"{len(candidates)} formül yeniden skorlandı. Dosyayla en büyük fark: {diff:.1e}")
+        st.write(f"{sayi(len(candidates))} formül yeniden skorlandı. Dosyayla en büyük fark: {sayi(diff, '.1e')}")
 
 # --- Sekme 3: model kartı ----------------------------------------------------
 with tab_card:
@@ -256,7 +272,7 @@ with tab_card:
 
     st.subheader("Revize model: asıl sonuç")
     st.write(
-        f"Revize modelin test ROC-AUC'si {revised_metrics['roc_auc']:.3f}. Bu yüksek, çünkü "
+        f"Revize modelin test ROC-AUC'si {sayi(revised_metrics['roc_auc'], '.3f')}. Bu yüksek, çünkü "
         "V2DB etiketlerinin kendisi bir ML modelinin tahmini ve revize model büyük ölçüde o "
         "modeli taklit ediyor. Modelin ne öğrendiğini aşağıdaki iki test daha iyi gösteriyor."
     )
@@ -269,27 +285,27 @@ with tab_card:
         f"%{leo_recall.max() * 100:.0f} arasında. Model görmediği bir elementten gelen "
         "manyetikliği yakalamıyor."
     )
-    st.dataframe(leo.reset_index(), hide_index=True)
+    st.dataframe(tablo(leo.reset_index()), hide_index=True)
     st.caption("Kaynak: results/grouped_validation.json (scripts/05_grouped_validation.py).")
 
     st.markdown("**Kural ile karşılaştırma**")
     rule_cm = rule["confusion_matrix"]
     st.write(
         "Kural: kompozisyonda V, Cr, Mn, Fe, Co veya Ni varsa 'manyetik' de. "
-        f"Kural {rule_cm['fn'] + rule_cm['tp']} manyetik kompozisyondan yalnız "
+        f"Kural {sayi(rule_cm['fn'] + rule_cm['tp'])} manyetik kompozisyondan yalnız "
         f"{rule_cm['fn']} tanesini kaçırıyor, ama işaretlediği kompozisyonlarda manyetik "
         f"oranı yalnız %{rule['precision'] * 100:.0f}. Model 'manyetik metal var mı' "
         "sorusundan fazlasını öğreniyor."
     )
     st.dataframe(
-        pd.DataFrame(
+        tablo(pd.DataFrame(
             {
                 "değerlendirme": ["kural (V, Cr, Mn, Fe, Co, Ni)", "revize model, test kümesi"],
                 "ROC-AUC": [None, revised_metrics["roc_auc"]],
                 "recall": [rule["recall"], revised_metrics["recall"]],
                 "precision": [rule["precision"], revised_metrics["precision"]],
             }
-        ),
+        )),
         hide_index=True,
     )
     st.caption(
@@ -326,7 +342,7 @@ with tab_card:
             ],
         }
     )
-    st.dataframe(pd.concat([metrics_table, extra]), hide_index=True)
+    st.dataframe(tablo(pd.concat([metrics_table, extra])), hide_index=True)
     st.caption(
         "Kaynak: models/legacy_hybrid/metadata.json ve models/metadata.json. "
         f"Revize modelin eşiği {revised_meta['threshold_selection']['selected_on']} "
@@ -342,11 +358,11 @@ with tab_card:
     ]:
         column.write(title)
         column.dataframe(
-            pd.DataFrame(
+            tablo(pd.DataFrame(
                 [[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]],
                 index=["gerçek: manyetik değil", "gerçek: manyetik"],
                 columns=["tahmin: manyetik değil", "tahmin: manyetik"],
-            )
+            ))
         )
 
     st.subheader("En önemli 10 özellik")
@@ -357,6 +373,6 @@ with tab_card:
     ]:
         column.write(title)
         column.dataframe(
-            load_csv(path).sort_values("importance", ascending=False).head(10),
+            tablo(load_csv(path).sort_values("importance", ascending=False).head(10)),
             hide_index=True,
         )
